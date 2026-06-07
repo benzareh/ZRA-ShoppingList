@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Shop — v0.1 pre-alpha</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f7f5;
+    --bg3: #efefec;
+    --text: #1a1a1a;
+    --text2: #5a5a58;
+    --text3: #999894;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --accent: #4a7c59;
+    --accent-light: #e8f3ec;
+    --accent-text: #2d5a3a;
+    --baby: #7f77dd;
+    --baby-light: #eeedfe;
+    --baby-text: #3c3489;
+    --danger: #e24b4a;
+    --danger-light: #fcebeb;
+    --warning: #ba7517;
+    --warning-light: #faeeda;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg2: #252523;
+      --bg3: #2e2e2b;
+      --text: #f0efe8;
+      --text2: #a8a79f;
+      --text3: #6a6a62;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+      --accent: #5a9e6f;
+      --accent-light: #1a2e20;
+      --accent-text: #9fd4b0;
+      --baby: #8f87e8;
+      --baby-light: #1e1c3a;
+      --baby-text: #c8c4f6;
+      --danger: #e24b4a;
+      --danger-light: #2a1111;
+      --warning: #ef9f27;
+      --warning-light: #2a1f08;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg2);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header {
+    padding: 18px 20px 0;
+    border-bottom: 0.5px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px 4px;
+    border: none;
+    background: none;
+    font-size: 13px;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-family: inherit;
+  }
+
+  .tab-btn i { font-size: 18px; }
+
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn:hover { background: var(--bg2); }
+  .btn:active { opacity: 0.8; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+
+  .btn-primary:hover { background: var(--accent-text); border-color: var(--accent-text); }
+
+  .btn-danger {
+    color: var(--danger);
+    border-color: transparent;
+    padding: 6px 8px;
+  }
+
+  .btn-danger:hover { background: var(--danger-light); }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .btn-icon {
+    padding: 6px;
+    border: none;
+    background: none;
+    color: var(--text3);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    font-size: 16px;
+    font-family: inherit;
+  }
+
+  .btn-icon:hover { background: var(--bg3); color: var(--text); }
+
+  /* Section headers */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  /* Location group */
+  .location-group {
+    margin-bottom: 24px;
+  }
+
+  .location-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--bg2);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    cursor: pointer;
+    border: 0.5px solid var(--border);
+  }
+
+  .location-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .count-badge {
+    font-size: 11px;
+    background: var(--bg3);
+    color: var(--text3);
+    padding: 1px 7px;
+    border-radius: 20px;
+  }
+
+  /* Ingredient rows */
+  .ingredient-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid transparent;
+    transition: background 0.1s;
+    cursor: pointer;
+  }
+
+  .ingredient-row:hover { background: var(--bg2); }
+
+  .ingredient-row.checked { opacity: 0.5; }
+
+  .ingredient-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .ingredient-name {
+    flex: 1;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .ingredient-row.checked .ingredient-name {
+    text-decoration: line-through;
+  }
+
+  .source-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  .source-recipe { background: var(--accent-light); color: var(--accent-text); }
+  .source-baby { background: var(--baby-light); color: var(--baby-text); }
+  .source-extra { background: var(--bg3); color: var(--text3); }
+
+  /* Divider */
+  .divider {
+    height: 0.5px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* Cards */
+  .card {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    background: var(--bg);
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--text3);
+    line-height: 1.4;
+  }
+
+  .card.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .card.baby-suggested {
+    border-color: var(--baby);
+    background: var(--baby-light);
+  }
+
+  .card.baby-selected {
+    border-color: var(--baby);
+    background: var(--baby-light);
+    box-shadow: 0 0 0 1.5px var(--baby);
+  }
+
+  /* Inline input */
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .input-row input, .input-row select {
+    flex: 1;
+    padding: 8px 12px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+
+  .input-row input:focus, .input-row select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(74,124,89,0.15);
+  }
+
+  input, select, textarea {
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+  }
+
+  /* Recipe editor */
+  .recipe-ingredient-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px 3px 10px;
+    font-size: 13px;
+    color: var(--text);
+    margin: 3px;
+  }
+
+  .recipe-ingredient-tag button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 14px;
+    line-height: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    font-family: inherit;
+  }
+
+  .recipe-ingredient-tag button:hover { color: var(--danger); }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text3);
+    font-size: 14px;
+  }
+
+  .empty-state i { font-size: 36px; margin-bottom: 10px; display: block; }
+
+  /* Action bar */
+  .action-bar {
+    padding: 14px 20px;
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    gap: 10px;
+    background: var(--bg);
+    position: sticky;
+    bottom: 0;
+  }
+
+  /* Confirm list styles */
+  .final-list-item {
+    padding: 10px 12px;
+    border-bottom: 0.5px solid var(--border);
+    font-size: 14px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal {
+    background: var(--bg);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 20px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* Past lists */
+  .past-list-item {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .past-list-item:hover { background: var(--bg2); }
+
+  .past-list-date { font-size: 13px; font-weight: 500; color: var(--text); }
+  .past-list-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  /* Drag and drop */
+  .drag-over { border: 1.5px dashed var(--accent) !important; background: var(--accent-light) !important; }
+
+  .ingredient-row[draggable="true"] { cursor: grab; }
+  .ingredient-row.dragging { opacity: 0.35; }
+
+  /* Location manage */
+  .location-manage-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .location-manage-row input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+  }
+
+  /* Tag for ticked sources */
+  .auto-ticked {
+    font-size: 11px;
+    color: var(--accent);
+    padding: 2px 8px;
+    background: var(--accent-light);
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  /* Suggested badge */
+  .suggested-badge {
+    font-size: 11px;
+    background: var(--baby-light);
+    color: var(--baby-text);
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  .row-actions { display: flex; gap: 2px; flex-shrink: 0; }
+
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    resize: vertical;
+    outline: none;
+    min-height: 80px;
+    margin-top: 8px;
+  }
+
+  textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(74,124,89,0.15); }
+
+  .pill-label {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .pill-parent { background: var(--accent-light); color: var(--accent-text); }
+  .pill-baby { background: var(--baby-light); color: var(--baby-text); }
+
+  select {
+    padding: 8px 12px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    outline: none;
+  }
+
+  select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(74,124,89,0.15); }
+
+  .h2 { font-size: 17px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+  .h3 { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
+
+  .info-banner {
+    background: var(--accent-light);
+    border: 0.5px solid rgba(74,124,89,0.3);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--accent-text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .baby-banner {
+    background: var(--baby-light);
+    border: 0.5px solid rgba(127,119,221,0.3);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--baby-text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1><i class="ti ti-shopping-cart" style="font-size:20px;vertical-align:-2px;margin-right:6px" aria-hidden="true"></i>Weekly Shop <span style="font-size:11px;font-weight:400;color:var(--text3);vertical-align:2px">v0.1 pre-alpha</span></h1>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="showTab('shopping')" role="tab">
+        <i class="ti ti-checklist" aria-hidden="true"></i>Shopping
+      </button>
+      <button class="tab-btn" onclick="showTab('recipes')" role="tab">
+        <i class="ti ti-chef-hat" aria-hidden="true"></i>Recipes
+      </button>
+      <button class="tab-btn" onclick="showTab('edit')" role="tab">
+        <i class="ti ti-pencil" aria-hidden="true"></i>Edit
+      </button>
+      <button class="tab-btn" onclick="showTab('other')" role="tab">
+        <i class="ti ti-dots" aria-hidden="true"></i>More
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- SHOPPING LIST TAB -->
+    <div id="tab-shopping" class="tab-panel active">
+      <div id="shopping-list-content"></div>
+    </div>
+
+    <!-- SELECT RECIPES TAB -->
+    <div id="tab-recipes" class="tab-panel">
+      <div class="h2">Select recipes for this week</div>
+
+      <div style="margin-bottom:24px">
+        <div class="section-header">
+          <div class="section-title">Parent recipes</div>
+        </div>
+        <div id="parent-recipe-select"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div>
+        <div class="section-header">
+          <div class="section-title">Baby recipes</div>
+          <span class="suggested-badge" id="baby-match-count" style="display:none"></span>
+        </div>
+        <div class="baby-banner" id="baby-hint" style="display:none">
+          <i class="ti ti-sparkles" aria-hidden="true"></i>
+          Recipes highlighted in purple share ingredients with your selected parent meals.
+        </div>
+        <div id="baby-recipe-select"></div>
+      </div>
+
+      <div style="height:80px"></div>
+    </div>
+
+    <!-- EDIT TAB -->
+    <div id="tab-edit" class="tab-panel">
+      <div class="h2">Edit recipes & locations</div>
+
+      <div style="margin-bottom:8px">
+        <div class="section-title" style="margin-bottom:10px">Locations</div>
+        <div id="locations-manage"></div>
+        <div class="input-row" style="margin-top:10px">
+          <input type="text" id="new-location-input" placeholder="New location name" />
+          <button class="btn btn-primary" onclick="addLocation()"><i class="ti ti-plus" aria-hidden="true"></i>Add</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="margin-bottom:24px">
+        <div class="section-header">
+          <div class="section-title">Parent recipes</div>
+          <button class="btn btn-sm" onclick="openAddRecipe('parent')"><i class="ti ti-plus" aria-hidden="true"></i>Add</button>
+        </div>
+        <div id="parent-recipes-list"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div>
+        <div class="section-header">
+          <div class="section-title">Baby recipes</div>
+          <button class="btn btn-sm" onclick="openAddRecipe('baby')"><i class="ti ti-plus" aria-hidden="true"></i>Add</button>
+        </div>
+        <div id="baby-recipes-list"></div>
+      </div>
+    </div>
+
+    <!-- OTHER TAB -->
+    <div id="tab-other" class="tab-panel">
+      <div class="h2">More</div>
+
+      <div style="display:grid;gap:12px">
+        <div class="card" style="cursor:pointer" onclick="openPastLists()">
+          <div style="display:flex;align-items:center;gap:12px">
+            <i class="ti ti-history" style="font-size:24px;color:var(--text3)" aria-hidden="true"></i>
+            <div>
+              <div class="card-title">Past shopping lists</div>
+              <div class="card-sub">View all previously generated lists with timestamps</div>
+            </div>
+            <i class="ti ti-chevron-right" style="color:var(--text3);margin-left:auto" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <div class="card" style="cursor:pointer" onclick="openManageStaples()">
+          <div style="display:flex;align-items:center;gap:12px">
+            <i class="ti ti-list" style="font-size:24px;color:var(--text3)" aria-hidden="true"></i>
+            <div>
+              <div class="card-title">Manage staple ingredients</div>
+              <div class="card-sub">Add, remove, or move your household staples between locations</div>
+            </div>
+            <i class="ti ti-chevron-right" style="color:var(--text3);margin-left:auto" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <div class="card" style="cursor:pointer" onclick="confirmReset()">
+          <div style="display:flex;align-items:center;gap:12px">
+            <i class="ti ti-refresh" style="font-size:24px;color:var(--text3)" aria-hidden="true"></i>
+            <div>
+              <div class="card-title">Reset week</div>
+              <div class="card-sub">Uncheck all items and clear selected recipes for a fresh week</div>
+            </div>
+            <i class="ti ti-chevron-right" style="color:var(--text3);margin-left:auto" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end .content -->
+
+  <!-- Action bars -->
+  <div class="action-bar" id="bar-shopping">
+    <button class="btn" onclick="openAddIngredient()" style="flex:0">
+      <i class="ti ti-plus" aria-hidden="true"></i>Add item
+    </button>
+    <button class="btn btn-primary" onclick="confirmList()" style="flex:1;justify-content:center">
+      <i class="ti ti-check" aria-hidden="true"></i>Confirm list
+    </button>
+  </div>
+
+  <div class="action-bar" id="bar-recipes" style="display:none">
+    <button class="btn btn-primary" onclick="lockInRecipes()" style="flex:1;justify-content:center">
+      <i class="ti ti-lock" aria-hidden="true"></i>Lock in recipes
+    </button>
+  </div>
+
+  <div class="action-bar" id="bar-edit" style="display:none"></div>
+  <div class="action-bar" id="bar-other" style="display:none"></div>
+
+</div><!-- end .app -->
+
+<!-- Modal container -->
+<div id="modal-container"></div>
+
+<script>
+// ─── STATE ──────────────────────────────────────────────────────────────────
+
+// Storage bridge: uses native AsyncStorage when in Expo WebView,
+// falls back to localStorage when opened in a regular browser.
+const IS_NATIVE = typeof window.ReactNativeWebView !== 'undefined';
+
+function save() {
+  const json = JSON.stringify(state);
+  if (IS_NATIVE) {
+    window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'SAVE', data: json }));
+  } else {
+    try { localStorage.setItem('weeklyshop_v0_1', json); } catch(e) {}
+  }
+}
+
+function loadStateFromRaw(raw) {
+  try {
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return defaultState();
+}
+
+function defaultState() {
+  return {
+    locations: ['Pantry', 'Fridge', 'Freezer', 'Vegetable cupboard', 'Cleaning & misc', 'Location TBC'],
+    staples: [
+      { id: uid(), name: 'Sugar', location: 'Pantry' },
+      { id: uid(), name: 'Flour', location: 'Pantry' },
+      { id: uid(), name: 'Salt', location: 'Pantry' },
+      { id: uid(), name: 'Black pepper', location: 'Pantry' },
+      { id: uid(), name: 'Cooking oil', location: 'Pantry' },
+      { id: uid(), name: 'Tea bags', location: 'Pantry' },
+      { id: uid(), name: 'Squash', location: 'Pantry' },
+      { id: uid(), name: 'Tinned tomatoes', location: 'Pantry' },
+      { id: uid(), name: 'Rice', location: 'Pantry' },
+      { id: uid(), name: 'Pasta', location: 'Pantry' },
+      { id: uid(), name: 'Milk', location: 'Fridge' },
+      { id: uid(), name: 'Butter', location: 'Fridge' },
+      { id: uid(), name: 'Eggs', location: 'Fridge' },
+      { id: uid(), name: 'Bread', location: 'Fridge' },
+      { id: uid(), name: 'Cheddar cheese', location: 'Fridge' },
+      { id: uid(), name: 'Onions', location: 'Vegetable cupboard' },
+      { id: uid(), name: 'Garlic', location: 'Vegetable cupboard' },
+      { id: uid(), name: 'Potatoes', location: 'Vegetable cupboard' },
+      { id: uid(), name: 'Carrots', location: 'Vegetable cupboard' },
+      { id: uid(), name: 'Greaseproof paper', location: 'Cleaning & misc' },
+      { id: uid(), name: 'Foil', location: 'Cleaning & misc' },
+    ],
+    checked: {},
+    weekIngredients: [],
+    parentRecipes: [],
+    babyRecipes: [],
+    selectedParent: [],
+    selectedBaby: [],
+    recipesLocked: false,
+    pastLists: [],
+  };
+}
+
+function uid() { return Math.random().toString(36).slice(2,10); }
+
+// State is initialised after storage loads (native) or immediately (browser)
+let state;
+
+function initApp(raw) {
+  state = loadStateFromRaw(raw);
+  if (!state.locations.includes('Location TBC')) {
+    state.locations.push('Location TBC');
+    save();
+  }
+  renderShopping();
+}
+
+if (IS_NATIVE) {
+  // Wait for App.js to inject __NATIVE_STORAGE__ then call __onNativeStorageReady
+  window.__onNativeStorageReady = function() {
+    initApp(window.__NATIVE_STORAGE__ || null);
+  };
+  // In case the inject already happened before this script ran
+  if (typeof window.__NATIVE_STORAGE__ !== 'undefined') {
+    initApp(window.__NATIVE_STORAGE__ || null);
+  }
+} else {
+  // Browser: load from localStorage immediately
+  let raw = null;
+  try { raw = localStorage.getItem('weeklyshop_v0_1'); } catch(e) {}
+  initApp(raw);
+}
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn')[['shopping','recipes','edit','other'].indexOf(name)].classList.add('active');
+  document.querySelectorAll('.action-bar').forEach(b => b.style.display = 'none');
+  const bar = document.getElementById('bar-' + name);
+  if (bar) bar.style.display = 'flex';
+  if (name === 'shopping') renderShopping();
+  if (name === 'recipes') renderRecipes();
+  if (name === 'edit') renderEdit();
+}
+
+// ─── SHOPPING LIST ────────────────────────────────────────────────────────────
+
+function allShoppingItems() {
+  const items = [];
+  // Staples
+  state.staples.forEach(s => {
+    items.push({ id: s.id, name: s.name, location: s.location, source: 'staple', checked: !!state.checked[s.id] });
+  });
+  // Week ingredients from locked recipes (not already in staples)
+  const stapleNames = state.staples.map(s => s.name.toLowerCase());
+  state.weekIngredients.forEach(wi => {
+    if (!stapleNames.includes(wi.name.toLowerCase())) {
+      items.push({ id: wi.id, name: wi.name, location: wi.location || 'Location TBC', source: wi.source, checked: !!state.checked[wi.id] });
+    } else {
+      // Auto-tick the staple
+      const staple = state.staples.find(s => s.name.toLowerCase() === wi.name.toLowerCase());
+      if (staple && !state.checked[staple.id]) {
+        state.checked[staple.id] = { source: wi.source };
+        save();
+      }
+    }
+  });
+  return items;
+}
+
+function renderShopping() {
+  const items = allShoppingItems();
+  const grouped = {};
+  state.locations.forEach(loc => { grouped[loc] = []; });
+  grouped['Location TBC'] = grouped['Location TBC'] || [];
+  items.forEach(item => {
+    const loc = state.locations.includes(item.location) ? item.location : 'Location TBC';
+    if (!grouped[loc]) grouped[loc] = [];
+    grouped[loc].push(item);
+  });
+
+  let html = '';
+  let anyItem = false;
+  state.locations.forEach(loc => {
+    const locItems = grouped[loc];
+    if (!locItems || locItems.length === 0) return;
+    anyItem = true;
+    const checkedCount = locItems.filter(i => i.checked).length;
+    html += `<div class="location-group" id="loc-group-${loc.replace(/\s+/g,'-')}">
+      <div class="location-header">
+        <div class="location-title">
+          <i class="ti ti-map-pin" aria-hidden="true" style="font-size:14px"></i>
+          ${loc}
+          <span class="count-badge">${checkedCount}/${locItems.length}</span>
+        </div>
+        <i class="ti ti-chevron-down" aria-hidden="true" style="color:var(--text3);font-size:14px"></i>
+      </div>
+      <div>`;
+    locItems.forEach(item => {
+      const checked = !!item.checked;
+      const srcData = typeof item.checked === 'object' ? item.checked : null;
+      let badge = '';
+      if (checked && srcData && srcData.source === 'recipe') badge = `<span class="source-badge source-recipe">recipe</span>`;
+      else if (checked && srcData && srcData.source === 'baby') badge = `<span class="source-badge source-baby">baby</span>`;
+      else if (checked && srcData && srcData.source === 'extra') badge = `<span class="source-badge source-extra">added</span>`;
+      html += `<div class="ingredient-row${checked?' checked':''}" onclick="toggleCheck('${item.id}')">
+        <input type="checkbox" ${checked?'checked':''} onclick="event.stopPropagation();toggleCheck('${item.id}')" />
+        <span class="ingredient-name">${item.name}</span>
+        ${badge}
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  if (!anyItem) {
+    html = `<div class="empty-state"><i class="ti ti-basket" aria-hidden="true"></i>Your shopping list is empty.<br>Add staple ingredients or select recipes.</div>`;
+  }
+
+  document.getElementById('shopping-list-content').innerHTML = html;
+}
+
+function toggleCheck(id) {
+  if (state.checked[id]) {
+    delete state.checked[id];
+  } else {
+    state.checked[id] = true;
+  }
+  save();
+  renderShopping();
+}
+
+// ─── LOCK IN RECIPES ─────────────────────────────────────────────────────────
+
+function lockInRecipes() {
+  if (state.selectedParent.length === 0 && state.selectedBaby.length === 0) {
+    alert('Please select at least one recipe first.');
+    return;
+  }
+  // Gather all ingredient names from selected recipes, deduplicated
+  const weekIngMap = {};
+  state.selectedParent.forEach(rid => {
+    const r = state.parentRecipes.find(r => r.id === rid);
+    if (!r) return;
+    r.ingredients.forEach(ing => {
+      const key = ing.toLowerCase();
+      if (!weekIngMap[key]) weekIngMap[key] = { id: uid(), name: ing, location: 'Location TBC', source: 'recipe' };
+    });
+  });
+  state.selectedBaby.forEach(rid => {
+    const r = state.babyRecipes.find(r => r.id === rid);
+    if (!r) return;
+    r.ingredients.forEach(ing => {
+      const key = ing.toLowerCase();
+      if (!weekIngMap[key]) weekIngMap[key] = { id: uid(), name: ing, location: 'Location TBC', source: 'baby' };
+    });
+  });
+
+  state.weekIngredients = Object.values(weekIngMap);
+  state.recipesLocked = true;
+
+  // Auto-tick items that match staples
+  const stapleNames = {};
+  state.staples.forEach(s => { stapleNames[s.name.toLowerCase()] = s; });
+  state.weekIngredients.forEach(wi => {
+    const staple = stapleNames[wi.name.toLowerCase()];
+    if (staple) {
+      state.checked[staple.id] = { source: wi.source };
+    }
+  });
+
+  save();
+  showTab('shopping');
+  renderShopping();
+
+  showToast('Recipes locked in! Matching ingredients have been ticked.');
+}
+
+// ─── CONFIRM LIST ─────────────────────────────────────────────────────────────
+
+function confirmList() {
+  const items = allShoppingItems();
+  const needed = items.filter(i => i.checked);
+  if (needed.length === 0) {
+    alert('No items are ticked. Tick the items you need before confirming.');
+    return;
+  }
+
+  // Group by location
+  const grouped = {};
+  state.locations.forEach(loc => { grouped[loc] = []; });
+  needed.forEach(item => {
+    const loc = state.locations.includes(item.location) ? item.location : 'Location TBC';
+    if (!grouped[loc]) grouped[loc] = [];
+    grouped[loc].push(item);
+  });
+
+  const now = new Date();
+  const timestamp = now.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) + ' · ' + now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+
+  // Save to past lists
+  state.pastLists.unshift({
+    id: uid(),
+    date: timestamp,
+    items: needed.map(i => ({ name: i.name, location: i.location })),
+    count: needed.length,
+  });
+
+  // Reset week state after generating list
+  state.checked = {};
+  state.weekIngredients = [];
+  state.selectedParent = [];
+  state.selectedBaby = [];
+  state.recipesLocked = false;
+  save();
+
+  // Show the final list modal
+  let listHtml = '';
+  state.locations.forEach(loc => {
+    const locItems = grouped[loc];
+    if (!locItems || locItems.length === 0) return;
+    listHtml += `<div style="margin-bottom:16px">
+      <div class="section-title" style="margin-bottom:6px">${loc}</div>`;
+    locItems.forEach(i => {
+      listHtml += `<div class="final-list-item"><i class="ti ti-circle" style="font-size:8px;color:var(--text3)" aria-hidden="true"></i>${i.name}</div>`;
+    });
+    listHtml += `</div>`;
+  });
+
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title"><i class="ti ti-check" style="color:var(--accent);margin-right:6px" aria-hidden="true"></i>Shopping list — ${now.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div>
+      <button class="btn-icon" onclick="closeModal()"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="info-banner"><i class="ti ti-info-circle" aria-hidden="true"></i>${needed.length} items · List saved to history. Week has been reset.</div>
+    ${listHtml}
+    <button class="btn btn-primary" onclick="closeModal();renderShopping();" style="width:100%;justify-content:center;margin-top:12px">Done</button>
+  `);
+}
+
+// ─── RECIPES TAB ──────────────────────────────────────────────────────────────
+
+function renderRecipes() {
+  const parentSelected = state.selectedParent;
+
+  // Figure out which baby recipes share at least 1 ingredient with selected parent recipes
+  const parentIngredients = new Set();
+  parentSelected.forEach(rid => {
+    const r = state.parentRecipes.find(r => r.id === rid);
+    if (r) r.ingredients.forEach(i => parentIngredients.add(i.toLowerCase()));
+  });
+
+  const suggestedBaby = state.babyRecipes.filter(r =>
+    r.ingredients.some(i => parentIngredients.has(i.toLowerCase()))
+  );
+  const suggestedIds = new Set(suggestedBaby.map(r => r.id));
+
+  // Parent recipes
+  let pHtml = '';
+  if (state.parentRecipes.length === 0) {
+    pHtml = `<div class="empty-state"><i class="ti ti-chef-hat" aria-hidden="true"></i>No parent recipes yet. Add some in the Edit tab.</div>`;
+  } else {
+    state.parentRecipes.forEach(r => {
+      const sel = parentSelected.includes(r.id);
+      pHtml += `<div class="card${sel?' selected':''}" onclick="toggleParentRecipe('${r.id}')" style="cursor:pointer">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <div>
+            <div class="card-title">${r.name}</div>
+            <div class="card-sub">${r.ingredients.slice(0,6).join(', ')}${r.ingredients.length>6?'…':''}</div>
+          </div>
+          ${sel?`<i class="ti ti-circle-check" style="color:var(--accent);font-size:20px;flex-shrink:0" aria-hidden="true"></i>`:`<i class="ti ti-circle" style="color:var(--text3);font-size:20px;flex-shrink:0" aria-hidden="true"></i>`}
+        </div>
+      </div>`;
+    });
+  }
+  document.getElementById('parent-recipe-select').innerHTML = pHtml;
+
+  // Baby recipes
+  let bHtml = '';
+  const hint = document.getElementById('baby-hint');
+  const matchCount = document.getElementById('baby-match-count');
+
+  if (state.babyRecipes.length === 0) {
+    bHtml = `<div class="empty-state"><i class="ti ti-baby-carriage" aria-hidden="true"></i>No baby recipes yet. Add some in the Edit tab.</div>`;
+    hint.style.display = 'none';
+    matchCount.style.display = 'none';
+  } else {
+    if (suggestedIds.size > 0) {
+      hint.style.display = 'flex';
+      matchCount.style.display = 'inline-flex';
+      matchCount.textContent = `${suggestedIds.size} suggested`;
+    } else {
+      hint.style.display = 'none';
+      matchCount.style.display = 'none';
+    }
+
+    state.babyRecipes.forEach(r => {
+      const sel = state.selectedBaby.includes(r.id);
+      const suggested = suggestedIds.has(r.id);
+      let cls = 'card';
+      if (sel) cls += ' baby-selected';
+      else if (suggested) cls += ' baby-suggested';
+
+      bHtml += `<div class="${cls}" onclick="toggleBabyRecipe('${r.id}')" style="cursor:pointer">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+              <div class="card-title" style="margin:0">${r.name}</div>
+              ${suggested?`<span class="suggested-badge">suggested</span>`:''}
+            </div>
+            <div class="card-sub">${r.ingredients.slice(0,5).join(', ')}${r.ingredients.length>5?'…':''}</div>
+          </div>
+          ${sel?`<i class="ti ti-circle-check" style="color:var(--baby);font-size:20px;flex-shrink:0" aria-hidden="true"></i>`:`<i class="ti ti-circle" style="color:var(--text3);font-size:20px;flex-shrink:0" aria-hidden="true"></i>`}
+        </div>
+      </div>`;
+    });
+  }
+  document.getElementById('baby-recipe-select').innerHTML = bHtml;
+}
+
+function toggleParentRecipe(id) {
+  const idx = state.selectedParent.indexOf(id);
+  if (idx > -1) state.selectedParent.splice(idx, 1);
+  else state.selectedParent.push(id);
+  save();
+  renderRecipes();
+}
+
+function toggleBabyRecipe(id) {
+  const idx = state.selectedBaby.indexOf(id);
+  if (idx > -1) state.selectedBaby.splice(idx, 1);
+  else state.selectedBaby.push(id);
+  save();
+  renderRecipes();
+}
+
+// ─── EDIT TAB ─────────────────────────────────────────────────────────────────
+
+function renderEdit() {
+  // Locations
+  let locHtml = '';
+  state.locations.forEach((loc, idx) => {
+    locHtml += `<div class="location-manage-row" id="loc-row-${idx}">
+      <input type="text" value="${loc}" onchange="renameLocation(${idx}, this.value)" style="flex:1;padding:6px 10px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);font-size:14px;background:var(--bg);color:var(--text)"/>
+      <button class="btn-icon btn-danger" onclick="deleteLocation(${idx})" ${loc==='Location TBC'?'disabled style="opacity:0.3"':''}><i class="ti ti-trash" aria-hidden="true"></i></button>
+    </div>`;
+  });
+  document.getElementById('locations-manage').innerHTML = locHtml;
+
+  // Parent recipes
+  let prHtml = '';
+  if (state.parentRecipes.length === 0) {
+    prHtml = `<div class="empty-state" style="padding:20px 0"><i class="ti ti-chef-hat" aria-hidden="true"></i>No parent recipes yet.</div>`;
+  } else {
+    state.parentRecipes.forEach(r => {
+      prHtml += `<div class="card" style="margin-bottom:8px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+              <span class="pill-label pill-parent">parent</span>
+              <span class="card-title">${r.name}</span>
+            </div>
+            <div class="card-sub">${r.ingredients.join(', ')}</div>
+          </div>
+          <div class="row-actions">
+            <button class="btn-icon" onclick="openEditRecipe('${r.id}','parent')"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+            <button class="btn-icon" onclick="deleteRecipe('${r.id}','parent')"><i class="ti ti-trash" style="color:var(--danger)" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>`;
+    });
+  }
+  document.getElementById('parent-recipes-list').innerHTML = prHtml;
+
+  // Baby recipes
+  let brHtml = '';
+  if (state.babyRecipes.length === 0) {
+    brHtml = `<div class="empty-state" style="padding:20px 0"><i class="ti ti-baby-carriage" aria-hidden="true"></i>No baby recipes yet.</div>`;
+  } else {
+    state.babyRecipes.forEach(r => {
+      brHtml += `<div class="card" style="margin-bottom:8px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+              <span class="pill-label pill-baby">baby</span>
+              <span class="card-title">${r.name}</span>
+            </div>
+            <div class="card-sub">${r.ingredients.join(', ')}</div>
+          </div>
+          <div class="row-actions">
+            <button class="btn-icon" onclick="openEditRecipe('${r.id}','baby')"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+            <button class="btn-icon" onclick="deleteRecipe('${r.id}','baby')"><i class="ti ti-trash" style="color:var(--danger)" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>`;
+    });
+  }
+  document.getElementById('baby-recipes-list').innerHTML = brHtml;
+}
+
+function renameLocation(idx, newName) {
+  const old = state.locations[idx];
+  state.locations[idx] = newName;
+  // Update all staples
+  state.staples.forEach(s => { if (s.location === old) s.location = newName; });
+  state.weekIngredients.forEach(wi => { if (wi.location === old) wi.location = newName; });
+  save();
+}
+
+function deleteLocation(idx) {
+  const loc = state.locations[idx];
+  if (loc === 'Location TBC') return;
+  if (!confirm(`Delete location "${loc}"? Items in it will move to Location TBC.`)) return;
+  state.locations.splice(idx, 1);
+  state.staples.forEach(s => { if (s.location === loc) s.location = 'Location TBC'; });
+  state.weekIngredients.forEach(wi => { if (wi.location === loc) wi.location = 'Location TBC'; });
+  save();
+  renderEdit();
+}
+
+function addLocation() {
+  const input = document.getElementById('new-location-input');
+  const name = input.value.trim();
+  if (!name) return;
+  if (state.locations.includes(name)) { alert('Location already exists.'); return; }
+  state.locations.push(name);
+  save();
+  input.value = '';
+  renderEdit();
+}
+
+function deleteRecipe(id, type) {
+  if (!confirm('Delete this recipe?')) return;
+  if (type === 'parent') {
+    state.parentRecipes = state.parentRecipes.filter(r => r.id !== id);
+    state.selectedParent = state.selectedParent.filter(i => i !== id);
+  } else {
+    state.babyRecipes = state.babyRecipes.filter(r => r.id !== id);
+    state.selectedBaby = state.selectedBaby.filter(i => i !== id);
+  }
+  save();
+  renderEdit();
+}
+
+// ─── ADD / EDIT RECIPE MODAL ──────────────────────────────────────────────────
+
+let editingRecipe = null;
+let editingType = null;
+let modalIngredients = [];
+
+function openAddRecipe(type) {
+  editingRecipe = null;
+  editingType = type;
+  modalIngredients = [];
+  showRecipeModal(`Add ${type === 'parent' ? 'parent' : 'baby'} recipe`, '', []);
+}
+
+function openEditRecipe(id, type) {
+  editingType = type;
+  const arr = type === 'parent' ? state.parentRecipes : state.babyRecipes;
+  editingRecipe = arr.find(r => r.id === id);
+  if (!editingRecipe) return;
+  modalIngredients = [...editingRecipe.ingredients];
+  showRecipeModal(`Edit recipe`, editingRecipe.name, modalIngredients);
+}
+
+function showRecipeModal(title, name, ings) {
+  const ingTags = ings.map((ing, i) =>
+    `<span class="recipe-ingredient-tag">${ing}<button onclick="removeModalIng(${i})" aria-label="Remove ${ing}"><i class="ti ti-x" style="font-size:13px" aria-hidden="true"></i></button></span>`
+  ).join('');
+
+  // Autocomplete suggestions from staples
+  const allIngNames = [...new Set([
+    ...state.staples.map(s => s.name),
+    ...state.parentRecipes.flatMap(r => r.ingredients),
+    ...state.babyRecipes.flatMap(r => r.ingredients),
+  ])].sort();
+
+  const datalistOpts = allIngNames.map(n => `<option value="${n}">`).join('');
+
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">${title}</div>
+      <button class="btn-icon" onclick="closeModal()"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div style="margin-bottom:14px">
+      <div class="h3">Recipe name</div>
+      <div class="input-row" style="margin-top:0">
+        <input type="text" id="recipe-name-input" value="${name}" placeholder="e.g. Chicken curry" style="flex:1;padding:9px 12px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);font-size:14px;background:var(--bg);color:var(--text)" />
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div class="h3">Ingredients</div>
+      <div id="modal-ing-tags" style="min-height:36px;padding:4px 0">${ingTags || '<span style="color:var(--text3);font-size:13px">No ingredients yet</span>'}</div>
+      <datalist id="ing-suggestions">${datalistOpts}</datalist>
+      <div class="input-row">
+        <input type="text" id="modal-ing-input" list="ing-suggestions" placeholder="Type ingredient & press Enter or Add" style="flex:1;padding:9px 12px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);font-size:14px;background:var(--bg);color:var(--text)" onkeydown="if(event.key==='Enter'){event.preventDefault();addModalIng();}" />
+        <button class="btn" onclick="addModalIng()"><i class="ti ti-plus" aria-hidden="true"></i>Add</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="saveRecipe()" style="width:100%;justify-content:center">
+      <i class="ti ti-device-floppy" aria-hidden="true"></i>Save recipe
+    </button>
+  `);
+}
+
+function addModalIng() {
+  const inp = document.getElementById('modal-ing-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  modalIngredients.push(val);
+  inp.value = '';
+  refreshModalIngTags();
+}
+
+function removeModalIng(i) {
+  modalIngredients.splice(i, 1);
+  refreshModalIngTags();
+}
+
+function refreshModalIngTags() {
+  const el = document.getElementById('modal-ing-tags');
+  if (!el) return;
+  el.innerHTML = modalIngredients.map((ing, i) =>
+    `<span class="recipe-ingredient-tag">${ing}<button onclick="removeModalIng(${i})" aria-label="Remove ${ing}"><i class="ti ti-x" style="font-size:13px" aria-hidden="true"></i></button></span>`
+  ).join('') || '<span style="color:var(--text3);font-size:13px">No ingredients yet</span>';
+}
+
+function saveRecipe() {
+  const nameEl = document.getElementById('recipe-name-input');
+  const name = nameEl ? nameEl.value.trim() : '';
+  if (!name) { alert('Please enter a recipe name.'); return; }
+  if (modalIngredients.length === 0) { alert('Please add at least one ingredient.'); return; }
+
+  const arr = editingType === 'parent' ? state.parentRecipes : state.babyRecipes;
+  if (editingRecipe) {
+    const r = arr.find(r => r.id === editingRecipe.id);
+    if (r) { r.name = name; r.ingredients = [...modalIngredients]; }
+  } else {
+    arr.push({ id: uid(), name, ingredients: [...modalIngredients] });
+  }
+  save();
+  closeModal();
+  renderEdit();
+  showToast('Recipe saved.');
+}
+
+// ─── ADD INGREDIENT MODAL ──────────────────────────────────────────────────────
+
+function openAddIngredient() {
+  const locOpts = state.locations.map(l => `<option value="${l}">${l}</option>`).join('');
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">Add item to shopping list</div>
+      <button class="btn-icon" onclick="closeModal()"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div style="margin-bottom:12px">
+      <input type="text" id="add-ing-name" placeholder="Item name" style="width:100%;padding:9px 12px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);font-size:14px;background:var(--bg);color:var(--text)" />
+    </div>
+    <div style="margin-bottom:16px">
+      <select id="add-ing-loc" style="width:100%;padding:9px 12px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);font-size:14px;background:var(--bg);color:var(--text)">
+        ${locOpts}
+      </select>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:16px;cursor:pointer">
+      <input type="checkbox" id="add-ing-staple" style="width:16px;height:16px;accent-color:var(--accent)" />
+      Add as permanent staple ingredient
+    </label>
+    <button class="btn btn-primary" onclick="saveAddIngredient()" style="width:100%;justify-content:center">
+      <i class="ti ti-plus" aria-hidden="true"></i>Add to list
+    </button>
+  `);
+}
+
+function saveAddIngredient() {
+  const name = document.getElementById('add-ing-name').value.trim();
+  const loc = document.getElementById('add-ing-loc').value;
+  const asStaple = document.getElementById('add-ing-staple').checked;
+  if (!name) { alert('Please enter an item name.'); return; }
+
+  if (asStaple) {
+    // Check not duplicate
+    if (!state.staples.find(s => s.name.toLowerCase() === name.toLowerCase())) {
+      state.staples.push({ id: uid(), name, location: loc });
+    }
+  } else {
+    // Add as one-off week ingredient
+    if (!state.weekIngredients.find(wi => wi.name.toLowerCase() === name.toLowerCase())) {
+      state.weekIngredients.push({ id: uid(), name, location: loc, source: 'extra' });
+    }
+  }
+  save();
+  closeModal();
+  renderShopping();
+}
+
+// ─── STAPLES MANAGEMENT MODAL ─────────────────────────────────────────────────
+
+function openManageStaples() {
+  const locOpts = state.locations.map(l => `<option value="${l}">${l}</option>`).join('');
+
+  let rows = state.staples.map((s, i) => {
+    const opts = state.locations.map(l => `<option value="${l}"${l===s.location?' selected':''}>${l}</option>`).join('');
+    return `<div style="display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:0.5px solid var(--border)">
+      <span style="flex:1;font-size:14px;color:var(--text)">${s.name}</span>
+      <select onchange="moveStaple('${s.id}',this.value)" style="padding:4px 8px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);font-size:12px;background:var(--bg);color:var(--text);max-width:140px">${opts}</select>
+      <button class="btn-icon" onclick="deleteStaple('${s.id}')"><i class="ti ti-trash" style="color:var(--danger);font-size:14px" aria-hidden="true"></i></button>
+    </div>`;
+  }).join('');
+
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">Manage staples</div>
+      <button class="btn-icon" onclick="closeModal()"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div style="max-height:50vh;overflow-y:auto;margin-bottom:16px">${rows || '<div class="empty-state" style="padding:20px 0">No staples yet</div>'}</div>
+    <div class="h3">Add staple</div>
+    <div class="input-row">
+      <input type="text" id="staple-name-inp" placeholder="Ingredient name" style="flex:2;padding:8px 12px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);font-size:14px;background:var(--bg);color:var(--text)" />
+      <select id="staple-loc-inp" style="flex:1;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;background:var(--bg);color:var(--text)">${locOpts}</select>
+      <button class="btn btn-primary" onclick="addStaple()"><i class="ti ti-plus" aria-hidden="true"></i></button>
+    </div>
+  `);
+}
+
+function moveStaple(id, newLoc) {
+  const s = state.staples.find(s => s.id === id);
+  if (s) { s.location = newLoc; save(); }
+}
+
+function deleteStaple(id) {
+  state.staples = state.staples.filter(s => s.id !== id);
+  delete state.checked[id];
+  save();
+  openManageStaples();
+}
+
+function addStaple() {
+  const name = document.getElementById('staple-name-inp').value.trim();
+  const loc = document.getElementById('staple-loc-inp').value;
+  if (!name) return;
+  if (state.staples.find(s => s.name.toLowerCase() === name.toLowerCase())) {
+    alert('That ingredient already exists as a staple.');
+    return;
+  }
+  state.staples.push({ id: uid(), name, location: loc });
+  save();
+  openManageStaples();
+}
+
+// ─── PAST LISTS ───────────────────────────────────────────────────────────────
+
+function openPastLists() {
+  if (state.pastLists.length === 0) {
+    openModal(`
+      <div class="modal-header">
+        <div class="modal-title">Past shopping lists</div>
+        <button class="btn-icon" onclick="closeModal()"><i class="ti ti-x" aria-hidden="true"></i></button>
+      </div>
+      <div class="empty-state"><i class="ti ti-history" aria-hidden="true"></i>No lists generated yet.</div>
+    `);
+    return;
+  }
+
+  let html = `
+    <div class="modal-header">
+      <div class="modal-title">Past shopping lists</div>
+      <button class="btn-icon" onclick="closeModal()"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>`;
+
+  state.pastLists.forEach((list, idx) => {
+    html += `<div class="past-list-item" onclick="viewPastList(${idx})">
+      <div class="past-list-date"><i class="ti ti-calendar" style="font-size:14px;vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>${list.date}</div>
+      <div class="past-list-meta">${list.count} items</div>
+    </div>`;
+  });
+
+  openModal(html);
+}
+
+function viewPastList(idx) {
+  const list = state.pastLists[idx];
+  const grouped = {};
+  state.locations.forEach(loc => { grouped[loc] = []; });
+  list.items.forEach(item => {
+    const loc = grouped[item.location] !== undefined ? item.location : 'Location TBC';
+    if (!grouped[loc]) grouped[loc] = [];
+    grouped[loc].push(item);
+  });
+
+  let html = `
+    <div class="modal-header">
+      <div class="modal-title">${list.date}</div>
+      <button class="btn-icon" onclick="openPastLists()"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+    </div>`;
+
+  state.locations.forEach(loc => {
+    const items = grouped[loc];
+    if (!items || items.length === 0) return;
+    html += `<div style="margin-bottom:14px">
+      <div class="section-title" style="margin-bottom:6px">${loc}</div>`;
+    items.forEach(i => {
+      html += `<div class="final-list-item"><i class="ti ti-circle" style="font-size:8px;color:var(--text3)" aria-hidden="true"></i>${i.name}</div>`;
+    });
+    html += `</div>`;
+  });
+
+  openModal(html);
+}
+
+// ─── RESET ────────────────────────────────────────────────────────────────────
+
+function confirmReset() {
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">Reset week</div>
+      <button class="btn-icon" onclick="closeModal()"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:20px">This will uncheck all items and clear selected recipes. Your staples, recipes and past lists will remain. Are you sure?</p>
+    <div style="display:flex;gap:10px">
+      <button class="btn" onclick="closeModal()" style="flex:1;justify-content:center">Cancel</button>
+      <button class="btn btn-danger" onclick="doReset()" style="flex:1;justify-content:center;color:var(--danger);border-color:var(--danger)">Reset</button>
+    </div>
+  `);
+}
+
+function doReset() {
+  state.checked = {};
+  state.weekIngredients = [];
+  state.selectedParent = [];
+  state.selectedBaby = [];
+  state.recipesLocked = false;
+  save();
+  closeModal();
+  showTab('shopping');
+  showToast('Week reset.');
+}
+
+// ─── MODAL UTILS ──────────────────────────────────────────────────────────────
+
+function openModal(html) {
+  const container = document.getElementById('modal-container');
+  container.innerHTML = `
+    <div class="modal-overlay" onclick="handleOverlayClick(event)">
+      <div class="modal">${html}</div>
+    </div>`;
+}
+
+function handleOverlayClick(e) {
+  if (e.target.classList.contains('modal-overlay')) closeModal();
+}
+
+function closeModal() {
+  document.getElementById('modal-container').innerHTML = '';
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = `position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:var(--radius);font-size:13px;z-index:9999;opacity:0;transition:opacity 0.2s;white-space:nowrap;max-width:90vw`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => { t.style.opacity = '1'; });
+  setTimeout(() => {
+    t.style.opacity = '0';
+    setTimeout(() => t.remove(), 200);
+  }, 2500);
+}
+
+</script>
+</body>
+</html>
